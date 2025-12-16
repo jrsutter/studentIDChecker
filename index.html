@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student ID Lookup</title>
+
+  <style>
+    :root {
+      --bg: #0f172a;           /* slate-900 */
+      --card: #111827;         /* gray-900 */
+      --accent: #3b82f6;       /* blue-500 */
+      --text: #e5e7eb;         /* gray-200 */
+      --muted: #9ca3af;        /* gray-400 */
+      --error: #ef4444;        /* red-500 */
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #020617, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0 0 0.25rem 0;
+      text-align: center;
+    }
+
+    p.subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem 0.85rem;
+      border-radius: 0.6rem;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.25);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 0.9rem;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 0.6rem;
+      background: var(--accent);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .result {
+      margin-top: 1.25rem;
+      padding: 0.9rem;
+      border-radius: 0.6rem;
+      background: #020617;
+      text-align: center;
+      display: none;
+    }
+
+    .name {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .error {
+      color: var(--error);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Student Lookup</h1>
+    <p class="subtitle">Enter a Student ID to find the name</p>
+
+    <label for="studentId">Student ID</label>
+    <input id="studentId" type="text" placeholder="e.g. 123456" />
+
+    <button onclick="lookupStudent()">Find Student</button>
+
+    <div id="result" class="result">
+      <div id="output" class="name"></div>
+      <div id="error" class="error"></div>
+    </div>
+
+    <footer>
+      Powered by Google Sheets
+    </footer>
+  </div>
+
+  <script>
+    /*
+      IMPORTANT:
+      1. In Google Sheets: File → Share → Publish to web
+      2. Publish the specific sheet as CSV
+      3. Replace CSV_URL below with the published CSV link
+    */
+
+    // NOTE: Sheet name does not matter once published; the gid below already points to the "Students" sheet
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRarbATKIW_D_eOFIwPwbTIO__rxtpR16JHEQmjJkbxjoBtXdhBSOkYe_bcofUDT909NI0abIOU-NPE/pub?gid=688001554&single=true&output=csv";
+
+    let students = [];
+
+    fetch(CSV_URL)
+      .then(res => res.text())
+      .then(text => {
+        const rows = text.trim().split("\n").slice(1); // skip header
+        students = rows.map(row => {
+          const cols = row.split(",");
+          return {
+            id: cols[0]?.trim(),
+            first: cols[1]?.trim(),
+            last: cols[2]?.trim()
+          };
+        });
+      });
+
+    function lookupStudent() {
+      const input = document.getElementById("studentId").value.trim();
+      const resultBox = document.getElementById("result");
+      const output = document.getElementById("output");
+      const error = document.getElementById("error");
+
+      resultBox.style.display = "block";
+      output.textContent = "";
+      error.textContent = "";
+
+      if (!input) {
+        error.textContent = "Please enter a student ID.";
+        return;
+      }
+
+      const student = students.find(s => s.id === input);
+
+      if (!student) {
+        error.textContent = "Student ID not found.";
+        return;
+      }
+
+      output.textContent = `${student.first} ${student.last}`;
+    }
+  </script>
+</body>
+</html>
